@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: tubescout-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/py-health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: OAUTH_REDIRECT_URI
+        value: https://tubescout-ai.onrender.com/api/v1/integrations/google/callback
+      - key: YOUTUBE_OAUTH_REDIRECT_URI
+        value: https://tubescout-ai.onrender.com/api/v1/publishing/youtube/callback
+      - key: FRONTEND_URL
+        value: https://tubescout-ai.onrender.com
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: STORAGE_BACKEND
+        value: r2
+      - key: LLM_API_BASE
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-3.5-flash
+      - key: LLM_TIMEOUT_SECONDS
+        value: "60"
+      - key: ENVIRONMENT
+        value: production
+      - key: DEFAULT_MARKET
+        value: PK
+      - key: DEFAULT_CURRENCY
+        value: PKR

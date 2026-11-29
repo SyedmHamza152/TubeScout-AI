@@ -27,4 +27,4 @@ COPY --from=deps /opt/venv /opt/venv
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/backend ./backend
 EXPOSE 3000 8321
-CMD ["sh", "-c", "cd /app/backend && (/opt/venv/bin/python -m alembic upgrade head || true) && /opt/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8321 & cd /app && exec node server.js"]
+CMD ["sh", "-c", "cd /app/backend && (/opt/venv/bin/python -m alembic upgrade head || true); cd /app/backend && (while true; do /opt/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8321; echo 'backend exited, restarting in 2s'; sleep 2; done) & cd /app && exec node server.js"]

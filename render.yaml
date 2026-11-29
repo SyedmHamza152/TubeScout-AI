@@ -19,11 +19,11 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: OAUTH_REDIRECT_URI
-        value: https://tubescout-ai.onrender.com/api/v1/integrations/google/callback
+        value: https://tubescout-ai-4.onrender.com/api/v1/integrations/google/callback
       - key: YOUTUBE_OAUTH_REDIRECT_URI
-        value: https://tubescout-ai.onrender.com/api/v1/publishing/youtube/callback
+        value: https://tubescout-ai-4.onrender.com/api/v1/publishing/youtube/callback
       - key: FRONTEND_URL
-        value: https://tubescout-ai.onrender.com
+        value: https://tubescout-ai-4.onrender.com
       - key: R2_ACCOUNT_ID
         sync: false
       - key: R2_ACCESS_KEY_ID

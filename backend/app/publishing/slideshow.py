@@ -29,7 +29,7 @@ def _ffmpeg_bin() -> str:
         return settings.FFMPEG_BIN
 
 
-ASPECTS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
+ASPECTS = {"16:9": (854, 480), "9:16": (480, 854), "1:1": (640, 640)}
 MAX_IMAGES = 20
 
 
@@ -73,12 +73,12 @@ def build_slideshow(image_paths: list[str], out_path: str, seconds_per_image: fl
 
     cmd = [_ffmpeg_bin(), "-nostdin", "-y", "-loglevel", "error"]
     for p in image_paths:
-        cmd += ["-loop", "1", "-framerate", "30", "-t", f"{d:.3f}", "-i", p]
+        cmd += ["-loop", "1", "-framerate", "24", "-t", f"{d:.3f}", "-i", p]
     cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
 
     parts = [
         f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
-        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30,format=yuv420p[v{i}]"
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=24,format=yuv420p[v{i}]"
         for i in range(n)
     ]
     last = "v0"
@@ -90,7 +90,7 @@ def build_slideshow(image_paths: list[str], out_path: str, seconds_per_image: fl
     duration = expected_duration(n, d, fade)
 
     cmd += ["-filter_complex", ";".join(parts), "-map", f"[{last}]", "-map", f"{n}:a",
-            "-t", f"{duration:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-t", f"{duration:.3f}", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-shortest",
             "-movflags", "+faststart", out_path]
     _run(cmd)

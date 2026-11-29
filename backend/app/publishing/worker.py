@@ -76,6 +76,20 @@ def _fail(post: ScheduledPost, message: str, retryable: bool) -> None:
     logger.warning("post %s: %s -> %s", post.id, message, post.status)
 
 
+def _recover_generating(db) -> None:
+    """A worker that died mid-render leaves videos in 'generating'; fail them so users can retry."""
+    cutoff = _now() - timedelta(minutes=30)
+    stuck = db.execute(
+        select(VideoAsset).where(VideoAsset.status == "generating",
+                                 VideoAsset.created_at < cutoff)
+    ).scalars().all()
+    for v in stuck:
+        v.status = "failed"
+        v.error = "Video generation was interrupted (server restarted or timed out). Try again."
+    if stuck:
+        db.commit()
+
+
 def _publish(db, post: ScheduledPost) -> None:
     video = db.get(VideoAsset, post.video_id) if post.video_id else None
     if video is None or video.status != "ready" or not video.object_key:
@@ -136,6 +150,7 @@ def poll_due_posts() -> None:
     try:
         with SessionLocal() as db:
             _recover_stuck(db)
+            _recover_generating(db)
             ids = _claim(db)
         for pid in ids:
             publish_post(pid)

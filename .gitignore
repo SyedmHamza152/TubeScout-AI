@@ -60,3 +60,5 @@ __pycache__/
 backend/data/
 db/
 3001
+.zscripts/
+tool-results/

@@ -68,7 +68,6 @@ def build_slideshow(image_paths: list[str], out_path: str, seconds_per_image: fl
         raise SlideshowError("Unsupported aspect ratio.")
     w, h = ASPECTS[aspect]
     d = min(max(float(seconds_per_image), 1.5), 10.0)
-    fade = min(0.6, d / 3)
     n = len(image_paths)
 
     cmd = [_ffmpeg_bin(), "-nostdin", "-y", "-loglevel", "error"]
@@ -81,15 +80,15 @@ def build_slideshow(image_paths: list[str], out_path: str, seconds_per_image: fl
         f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=24,format=yuv420p[v{i}]"
         for i in range(n)
     ]
-    last = "v0"
-    for i in range(1, n):
-        offset = i * (d - fade)
-        out = f"x{i}"
-        parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={fade:.3f}:offset={offset:.3f}[{out}]")
-        last = out
-    duration = expected_duration(n, d, fade)
+    if n == 1:
+        out_label = "[v0]"
+    else:
+        labels = "".join(f"[v{i}]" for i in range(n))
+        parts.append(f"{labels}concat=n={n}:v=1:a=0[vout]")
+        out_label = "[vout]"
+    duration = n * d
 
-    cmd += ["-filter_complex", ";".join(parts), "-map", f"[{last}]", "-map", f"{n}:a",
+    cmd += ["-filter_complex", ";".join(parts), "-map", out_label, "-map", f"{n}:a",
             "-t", f"{duration:.3f}", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-shortest",
             "-movflags", "+faststart", out_path]
